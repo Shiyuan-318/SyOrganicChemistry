@@ -34,7 +34,7 @@ jobs:
       - run: npm run build
 
       - name: Package with electron-builder
-        run: npx electron-builder ${{ matrix.targets }}
+        run: npx electron-builder ${{ matrix.targets }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
