@@ -14,6 +14,60 @@ const OPERATIONS = [
   { type: '水解', labelKey: 'op.hydrolyze', icon: Droplets, color: '#0096ff', descKey: 'op.hydrolyze' },
 ];
 
+/** 统一的彩色胶囊操作按钮 */
+function ChipButton({
+  icon: Icon,
+  label,
+  color,
+  disabled,
+  onClick,
+  title,
+}: {
+  icon: typeof Flame;
+  label: string;
+  color: string;
+  disabled?: boolean;
+  onClick: () => void;
+  title?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`
+        flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-medium
+        border transition-all duration-200 flex-shrink-0
+        ${disabled ? 'border-chem-muted text-gray-600 cursor-not-allowed opacity-40' : ''}
+      `}
+      style={
+        disabled
+          ? undefined
+          : { borderColor: `${color}30`, color }
+      }
+      onMouseEnter={e => {
+        if (!disabled) {
+          e.currentTarget.style.backgroundColor = `${color}10`;
+          e.currentTarget.style.borderColor = `${color}60`;
+          e.currentTarget.style.boxShadow = `0 0 15px ${color}20`;
+        }
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.backgroundColor = '';
+        e.currentTarget.style.borderColor = disabled ? '' : `${color}30`;
+        e.currentTarget.style.boxShadow = '';
+      }}
+      title={title}
+    >
+      <Icon size={12} />
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function BarDivider() {
+  return <div className="w-px h-5 bg-chem-muted flex-shrink-0 mx-1" />;
+}
+
 export default function OperationBar() {
   const executeOperation = useChemStore(s => s.executeOperation);
   const clearCanvas = useChemStore(s => s.clearCanvas);
@@ -23,6 +77,8 @@ export default function OperationBar() {
   // SMILES 导入对话框状态
   const [smilesInputOpen, setSmilesInputOpen] = useState(false);
   const [smilesInput, setSmilesInput] = useState('');
+
+  const isEmpty = atoms.length === 0;
 
   const handleAutoLayout = () => {
     useChemStore.getState().autoLayout();
@@ -41,161 +97,58 @@ export default function OperationBar() {
 
   return (
     <>
-      <div className="bg-chem-panel/90 backdrop-blur-xl border-t border-chem-accent/10 px-4 py-2.5">
+      <div className="bg-chem-panel/90 backdrop-blur-xl border-t border-chem-accent/10 px-4 py-2">
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
-          <span className="text-[10px] text-gray-500 font-['Orbitron'] tracking-wider flex-shrink-0 mr-1">操作</span>
+          <span className="text-[10px] text-gray-500 tracking-wider flex-shrink-0 mr-1">{language === 'zh' ? '操作' : 'Ops'}</span>
 
-          {OPERATIONS.map(op => {
-            const Icon = op.icon;
-            return (
-              <button
-                key={op.type}
-                onClick={() => executeOperation(op.type)}
-                disabled={atoms.length === 0}
-                className={`
-                  flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium
-                  border transition-all duration-200 flex-shrink-0
-                  ${atoms.length === 0
-                    ? 'border-chem-muted text-gray-600 cursor-not-allowed opacity-40'
-                    : 'border-transparent'
-                  }
-                `}
-                style={{
-                  borderColor: atoms.length === 0 ? undefined : `${op.color}30`,
-                  color: atoms.length === 0 ? undefined : op.color,
-                }}
-                onMouseEnter={e => {
-                  if (atoms.length > 0) {
-                    (e.currentTarget as HTMLElement).style.backgroundColor = `${op.color}10`;
-                    (e.currentTarget as HTMLElement).style.borderColor = `${op.color}60`;
-                    (e.currentTarget as HTMLElement).style.boxShadow = `0 0 15px ${op.color}20`;
-                  }
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLElement).style.backgroundColor = '';
-                  (e.currentTarget as HTMLElement).style.borderColor = `${op.color}30`;
-                  (e.currentTarget as HTMLElement).style.boxShadow = '';
-                }}
-                title={t(op.descKey, language)}
-              >
-                <Icon size={12} />
-                <span>{t(op.labelKey, language)}</span>
-              </button>
-            );
-          })}
+          {OPERATIONS.map(op => (
+            <ChipButton
+              key={op.type}
+              icon={op.icon}
+              label={t(op.labelKey, language)}
+              color={op.color}
+              disabled={isEmpty}
+              onClick={() => executeOperation(op.type)}
+              title={t(op.descKey, language)}
+            />
+          ))}
 
-          <div className="w-px h-5 bg-chem-muted flex-shrink-0 mx-1" />
+          <BarDivider />
 
-          {/* 自动布局 */}
-          <button
+          <ChipButton
+            icon={LayoutGrid}
+            label={t('feature.autoLayout', language)}
+            color="#00ff88"
+            disabled={isEmpty}
             onClick={handleAutoLayout}
-            disabled={atoms.length === 0}
-            className={`
-              flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium
-              border transition-all duration-200 flex-shrink-0
-              ${atoms.length === 0
-                ? 'border-chem-muted text-gray-600 cursor-not-allowed opacity-40'
-                : 'border-transparent'
-              }
-            `}
-            style={{
-              borderColor: atoms.length === 0 ? undefined : '#00ff8830',
-              color: atoms.length === 0 ? undefined : '#00ff88',
-            }}
-            onMouseEnter={e => {
-              if (atoms.length > 0) {
-                (e.currentTarget as HTMLElement).style.backgroundColor = '#00ff8810';
-                (e.currentTarget as HTMLElement).style.borderColor = '#00ff8860';
-                (e.currentTarget as HTMLElement).style.boxShadow = '0 0 15px #00ff8820';
-              }
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLElement).style.backgroundColor = '';
-              (e.currentTarget as HTMLElement).style.borderColor = '#00ff8830';
-              (e.currentTarget as HTMLElement).style.boxShadow = '';
-            }}
             title={t('feature.autoLayout', language)}
-          >
-            <LayoutGrid size={12} />
-            <span>{t('feature.autoLayout', language)}</span>
-          </button>
-
-          {/* 适配视图 */}
-          <button
+          />
+          <ChipButton
+            icon={Maximize}
+            label={t('feature.fitView', language)}
+            color="#64c8ff"
+            disabled={isEmpty}
             onClick={handleFitView}
-            disabled={atoms.length === 0}
-            className={`
-              flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium
-              border transition-all duration-200 flex-shrink-0
-              ${atoms.length === 0
-                ? 'border-chem-muted text-gray-600 cursor-not-allowed opacity-40'
-                : 'border-transparent'
-              }
-            `}
-            style={{
-              borderColor: atoms.length === 0 ? undefined : '#64c8ff30',
-              color: atoms.length === 0 ? undefined : '#64c8ff',
-            }}
-            onMouseEnter={e => {
-              if (atoms.length > 0) {
-                (e.currentTarget as HTMLElement).style.backgroundColor = '#64c8ff10';
-                (e.currentTarget as HTMLElement).style.borderColor = '#64c8ff60';
-                (e.currentTarget as HTMLElement).style.boxShadow = '0 0 15px #64c8ff20';
-              }
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLElement).style.backgroundColor = '';
-              (e.currentTarget as HTMLElement).style.borderColor = '#64c8ff30';
-              (e.currentTarget as HTMLElement).style.boxShadow = '';
-            }}
             title={t('feature.fitView', language)}
-          >
-            <Maximize size={12} />
-            <span>{t('feature.fitView', language)}</span>
-          </button>
-
-          {/* SMILES 导入 */}
-          <button
+          />
+          <ChipButton
+            icon={FileInput}
+            label={t('feature.smilesImport', language)}
+            color="#ff79c6"
             onClick={() => setSmilesInputOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 flex-shrink-0 border-transparent"
-            style={{
-              borderColor: '#ff79c630',
-              color: '#ff79c6',
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLElement).style.backgroundColor = '#ff79c610';
-              (e.currentTarget as HTMLElement).style.borderColor = '#ff79c660';
-              (e.currentTarget as HTMLElement).style.boxShadow = '0 0 15px #ff79c620';
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLElement).style.backgroundColor = '';
-              (e.currentTarget as HTMLElement).style.borderColor = '#ff79c630';
-              (e.currentTarget as HTMLElement).style.boxShadow = '';
-            }}
             title={t('feature.smilesImport', language)}
-          >
-            <FileInput size={12} />
-            <span>{t('feature.smilesImport', language)}</span>
-          </button>
+          />
 
-          <div className="w-px h-5 bg-chem-muted flex-shrink-0 mx-1" />
+          <BarDivider />
 
-          <button
+          <ChipButton
+            icon={RotateCcw}
+            label={t('op.clear', language)}
+            color="#ef4444"
+            disabled={isEmpty}
             onClick={clearCanvas}
-            disabled={atoms.length === 0}
-            className={`
-              flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium
-              border transition-all duration-200 flex-shrink-0
-              ${atoms.length === 0
-                ? 'border-chem-muted text-gray-600 cursor-not-allowed opacity-40'
-                : 'border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/60'
-              }
-            `}
             title={t('op.clear', language)}
-          >
-            <RotateCcw size={12} />
-            <span>{t('op.clear', language)}</span>
-          </button>
+          />
         </div>
       </div>
 
@@ -203,7 +156,7 @@ export default function OperationBar() {
       {smilesInputOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setSmilesInputOpen(false)}>
           <div className="bg-chem-panel border border-chem-accent/20 rounded-xl shadow-2xl shadow-black/60 p-5 min-w-[360px]" onClick={e => e.stopPropagation()}>
-            <div className="text-sm font-bold text-white/90 mb-3 font-['Orbitron'] tracking-wider">
+            <div className="text-sm font-bold text-white/90 mb-3 tracking-wider">
               {t('feature.smilesImport', language)}
             </div>
             <input

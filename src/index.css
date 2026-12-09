@@ -81,3 +81,21 @@ input, textarea {
   outline: 2px dashed rgba(0, 255, 136, 0.4);
   outline-offset: -2px;
 }
+
+/* 键盘焦点可见性 */
+:focus-visible {
+  outline: 2px solid rgba(0, 255, 136, 0.5);
+  outline-offset: 1px;
+}
+
+/* 快捷键标签 */
+kbd {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* 长文本溢出省略（信息栏等宽内容） */
+.font-mono {
+  font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+}

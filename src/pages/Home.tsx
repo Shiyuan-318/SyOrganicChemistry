@@ -14,6 +14,18 @@ import {
   ChevronDown, ChevronUp,
 } from 'lucide-react';
 
+/** 立方体图标（3D 视图） */
+function CubeIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3z" />
+      <path d="M12 12l9-4.5" />
+      <path d="M12 12v9" />
+      <path d="M12 12L3 7.5" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'2d' | '3d' | 'split'>('split');
@@ -193,7 +205,7 @@ export default function Home() {
       setSmilesOpen(false);
       showToast(t('toast.loaded', language));
     }
-  }, [importSMILES, smilesInput, language]);
+  }, [importSMILES, smilesInput, language, showToast]);
 
   const handleCopySMILES = useCallback(() => {
     const smiles = getSMILES();
@@ -217,47 +229,31 @@ export default function Home() {
     <div className={`h-full w-full flex flex-col bg-chem-bg overflow-hidden ${theme === 'light' ? 'theme-light' : ''}`}>
       {/* 顶部标题栏 */}
       <header className="flex items-center justify-between px-4 py-2 bg-chem-panel/80 backdrop-blur-xl border-b border-chem-accent/10 z-50">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <FlaskConical size={20} className="text-chem-accent" />
-          <h1 className="text-sm font-['Orbitron'] tracking-[0.2em] text-white">
+          <h1 className="text-sm font-['Orbitron'] tracking-[0.2em] text-white whitespace-nowrap">
             Sy <span className="text-chem-accent">Organic Chemistry</span>
           </h1>
         </div>
 
         <div className="flex items-center gap-1">
-          {/* 视图模式切换 */}
-          <button
-            onClick={() => setViewMode('2d')}
-            className={`p-1.5 rounded-lg transition-all ${
-              viewMode === '2d' ? 'bg-chem-accent/20 text-chem-accent' : 'text-gray-500 hover:text-white'
-            }`}
-            title={t('view.2d', language)}
-          >
-            <Pen size={14} />
-          </button>
-          <button
-            onClick={() => setViewMode('split')}
-            className={`p-1.5 rounded-lg transition-all ${
-              viewMode === 'split' ? 'bg-chem-accent/20 text-chem-accent' : 'text-gray-500 hover:text-white'
-            }`}
-            title={t('view.split', language)}
-          >
-            <Box size={14} />
-          </button>
-          <button
-            onClick={() => setViewMode('3d')}
-            className={`p-1.5 rounded-lg transition-all ${
-              viewMode === '3d' ? 'bg-chem-accent/20 text-chem-accent' : 'text-gray-500 hover:text-white'
-            }`}
-            title={t('view.3d', language)}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3z" />
-              <path d="M12 12l9-4.5" />
-              <path d="M12 12v9" />
-              <path d="M12 12L3 7.5" />
-            </svg>
-          </button>
+          {/* 视图模式切换（分段控件） */}
+          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-black/40 border border-chem-muted" role="group" aria-label={t('view.split', language)}>
+            {([['2d', Pen], ['split', Box], ['3d', CubeIcon]] as const).map(([key, Icon]) => (
+              <button
+                key={key}
+                onClick={() => setViewMode(key)}
+                className={`p-1.5 rounded-md transition-all ${
+                  viewMode === key
+                    ? 'bg-chem-accent/20 text-chem-accent shadow-[0_0_8px_rgba(0,255,136,0.15)]'
+                    : 'text-gray-500 hover:text-white'
+                }`}
+                title={t(`view.${key}`, language)}
+              >
+                <Icon size={14} />
+              </button>
+            ))}
+          </div>
 
           <div className="w-px h-4 bg-white/10 mx-1" />
 
@@ -614,15 +610,15 @@ export default function Home() {
       </div>
 
       {/* 底部信息栏和操作栏 */}
-      <div className="flex flex-col flex-shrink-0">
+      <div className="flex flex-col flex-shrink-0 relative z-20">
         {!infoBarCollapsed && (
           <div className="flex flex-col sm:flex-row">
-            <div className="flex-1 min-w-0 overflow-x-auto">
-              <InfoBar />
-            </div>
-            <div className="sm:w-auto flex-shrink-0">
-              <OperationBar />
-            </div>
+          <div className="flex-1 min-w-0 sm:flex-[2]">
+            <InfoBar />
+          </div>
+          <div className="sm:w-auto min-w-0 sm:flex-1">
+            <OperationBar />
+          </div>
           </div>
         )}
         {/* 底部收起条 — 始终显示一行简略信息 */}

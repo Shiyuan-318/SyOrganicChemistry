@@ -2,7 +2,7 @@
   "name": "sy-organic-chemistry",
   "productName": "Sy Organic Chemistry",
   "description": "有机化学分子构建与展示工具",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "author": "Shiyuan",
   "license": "MIT",
   "private": true,
@@ -39,12 +39,14 @@
       ]
     },
     "linux": {
-      "target": "AppImage",
-      "icon": "public/favicon.svg"
+      "target": [
+        "AppImage"
+      ]
     },
     "mac": {
-      "target": "dmg",
-      "icon": "public/favicon.svg"
+      "target": [
+        "dmg"
+      ]
     }
   },
   "dependencies": {
